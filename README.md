@@ -3,7 +3,7 @@
 프로그래밍 입문 수업에서 만드는 웹 게임입니다.
 
 - 학번 / 이름: 202370047 / 조우람
-- 플레이: https://(GitHub 아이디).github.io/my-game/ (GitHub Pages 배포 후 주소를 입력)
+- 플레이: https://jouram1229.github.io/my-game/
 
 ## 게임 아이디어
 
@@ -16,7 +16,7 @@
 ## 진행 상황
 
 - [x] 1주차: 자기소개 페이지
-- [ ] 2주차: GitHub 공개 저장소 및 Pages 배포
+- [x] 2주차: GitHub 공개 저장소 및 Pages 배포
 - [ ] 3주차: 게임 화면 그리기
 
 ## 에셋
