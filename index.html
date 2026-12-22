@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <title>조우람 | 자기소개</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="hero">
+      <p class="eyebrow">ABOUT ME <span aria-hidden="true">✦</span></p>
+      <h1>조우람</h1>
+      <p class="intro">운동을 좋아하는 게임콘텐츠학과 2학년</p>
+      <button class="accent-button" id="accent-button" type="button">
+        포인트 색 바꾸기
+      </button>
+    </header>
+
+    <section class="section" aria-labelledby="games-heading">
+      <div class="section-heading">
+        <p class="eyebrow">MY PICKS</p>
+        <h2 id="games-heading">좋아하는 게임</h2>
+      </div>
+      <ul class="game-list">
+        <li class="game-card"><span class="game-number">01</span><span>리그 오브 레전드</span></li>
+        <li class="game-card"><span class="game-number">02</span><span>오버워치</span></li>
+        <li class="game-card"><span class="game-number">03</span><span>롤토체스</span></li>
+      </ul>
+      <div class="random-pick">
+        <button class="pick-button" id="pick-button" type="button">오늘의 게임 뽑기</button>
+        <p id="pick-result" class="pick-result" aria-live="polite">오늘은 어떤 게임이 끌리나요?</p>
+      </div>
+    </section>
+
+    <section class="section ideas-section" aria-labelledby="ideas-heading">
+      <div class="section-heading">
+        <p class="eyebrow">GAME IDEAS</p>
+        <h2 id="ideas-heading">만든 게임 아이디어</h2>
+        <p class="section-note">마음에 드는 아이디어를 골라 나만의 게임으로 발전시켜 보자.</p>
+      </div>
+      <div class="idea-list">
+        <article class="idea-card">
+          <span class="idea-tag">IDEA 01</span>
+          <h3>캠퍼스 장애물 피하기</h3>
+          <dl>
+            <dt>한 줄 설명</dt>
+            <dd>수업에 늦지 않도록 캠퍼스 길을 달려 강의실에 도착하는 게임</dd>
+            <dt>플레이어가 하는 일</dt>
+            <dd>방향키로 책가방과 공사 표지판을 피하며 앞으로 나아간다</dd>
+            <dt>게임이 끝나는 조건</dt>
+            <dd>장애물에 세 번 부딪히면 실패하고, 강의실에 도착하면 승리한다</dd>
+          </dl>
+        </article>
+        <article class="idea-card">
+          <span class="idea-tag">IDEA 02</span>
+          <h3>음악실 건반 챌린지</h3>
+          <dl>
+            <dt>한 줄 설명</dt>
+            <dd>음악실에서 짧은 멜로디를 듣고 같은 건반을 눌러 보는 게임</dd>
+            <dt>플레이어가 하는 일</dt>
+            <dd>방향키로 표시된 건반을 골라 멜로디 순서대로 입력한다</dd>
+            <dt>게임이 끝나는 조건</dt>
+            <dd>세 번 연속 맞히면 성공하고, 실수 기회를 모두 쓰면 종료된다</dd>
+          </dl>
+        </article>
+        <article class="idea-card">
+          <span class="idea-tag">IDEA 03</span>
+          <h3>도서관 점프 탈출</h3>
+          <dl>
+            <dt>한 줄 설명</dt>
+            <dd>도서관 문이 닫히기 전에 책 더미를 뛰어넘어 출구를 찾는 게임</dd>
+            <dt>플레이어가 하는 일</dt>
+            <dd>방향키로 좌우 이동하고 점프해 바닥의 장애물을 넘는다</dd>
+            <dt>게임이 끝나는 조건</dt>
+            <dd>장애물에 세 번 부딪히면 실패하고, 출구에 닿으면 탈출에 성공한다</dd>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>오늘도 새로운 게임 아이디어를 생각하는 중</p>
+      <p>오늘 날짜: <time id="today-date">날짜를 불러오는 중...</time></p>
+    </footer>
+  </main>
+</body>
+</html>
