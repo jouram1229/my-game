@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>디버그 연습 | 조우람</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .practice-canvas {
+      display: block;
+      width: min(100%, 400px);
+      height: auto;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      background: #d5efff;
+    }
+
+    .practice-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .practice-note {
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="hero">
+      <p class="eyebrow">DEBUG PRACTICE</p>
+      <h1>경계 버그 찾기</h1>
+      <p class="intro">방향키를 눌러 주황색 플레이어를 오른쪽 끝까지 움직여 보세요.</p>
+    </header>
+
+    <section class="section" aria-labelledby="practice-heading">
+      <div class="section-heading">
+        <p class="eyebrow">CHALLENGE</p>
+        <h2 id="practice-heading">플레이어가 캔버스 밖으로 나가요</h2>
+        <p class="section-note">
+          플레이어의 오른쪽 끝이 캔버스 너비를 넘지 않도록 원인을 찾아보세요.
+          현재 위치와 오른쪽 끝 좌표를 비교하면 단서를 얻을 수 있습니다.
+        </p>
+      </div>
+
+      <canvas
+        id="practice-canvas"
+        class="practice-canvas"
+        width="400"
+        height="220"
+        role="img"
+        aria-label="방향키로 움직이는 주황색 사각형과 캔버스 경계"
+      >
+        방향키로 움직이는 주황색 사각형과 캔버스 경계
+      </canvas>
+      <p id="practice-status" class="practice-note" aria-live="polite"></p>
+      <div class="practice-actions">
+        <button id="reset-practice" class="accent-button" type="button">처음 위치로</button>
+        <a class="accent-button" href="index.html">게임으로 돌아가기</a>
+      </div>
+
+      <details class="section">
+        <summary>정답과 원인 보기</summary>
+        <p>
+          오른쪽 경계를 계산할 때 플레이어의 높이를 빼고 있습니다.
+          가로 방향의 최대 위치는 캔버스 너비에서 플레이어의 너비를 빼야 합니다.
+          이 예제는 <code>canvas.width - player.height</code>를
+          <code>canvas.width - player.width</code>로 바꾸면 고칠 수 있습니다.
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#practice-canvas");
+    const context = canvas.getContext("2d");
+    const status = document.querySelector("#practice-status");
+    const resetButton = document.querySelector("#reset-practice");
+    const player = { x: 30, y: 86, width: 64, height: 40, speed: 12 };
+
+    function drawPractice() {
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = "#d5efff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.fillStyle = "#777d86";
+      context.fillRect(0, 174, canvas.width, 46);
+      context.fillStyle = "#f97316";
+      context.fillRect(player.x, player.y, player.width, player.height);
+      status.textContent =
+        `플레이어 x: ${player.x}px · 오른쪽 끝: ${player.x + player.width}px · 캔버스 너비: ${canvas.width}px`;
+    }
+
+    function movePlayer(direction) {
+      const maxX = canvas.width - player.height;
+      player.x = Math.max(0, Math.min(maxX, player.x + direction * player.speed));
+      drawPractice();
+    }
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        movePlayer(event.key === "ArrowRight" ? 1 : -1);
+      }
+    });
+
+    resetButton.addEventListener("click", () => {
+      player.x = 30;
+      drawPractice();
+    });
+
+    drawPractice();
+  </script>
+</body>
+</html>

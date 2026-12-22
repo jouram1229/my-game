@@ -1,3 +1,4 @@
+// ===== 준비: 페이지 요소 =====
 const dateElement = document.querySelector("#today-date");
 const accentButton = document.querySelector("#accent-button");
 const pickButton = document.querySelector("#pick-button");
@@ -5,6 +6,7 @@ const pickResult = document.querySelector("#pick-result");
 const gameCanvas = document.querySelector("#game-canvas");
 const ctx = gameCanvas.getContext("2d");
 
+// ===== 상태 변수와 화면 설정 =====
 const gameTitles = ["리그 오브 레전드", "오버워치", "롤토체스"];
 const accentColors = [
   { main: "#f4cf62", soft: "rgba(244, 207, 98, 0.13)" },
@@ -124,6 +126,15 @@ const scene = {
     titleFont: "700 42px sans-serif",
     scoreFont: "700 22px sans-serif",
     hintFont: "16px sans-serif"
+  },
+  debug: {
+    x: 28,
+    y: 70,
+    width: 250,
+    height: 106,
+    padding: 12,
+    lineHeight: 20,
+    font: "14px monospace"
   }
 };
 
@@ -135,7 +146,9 @@ let lives = 3;
 let gameStartTime = Date.now();
 let nextCollisionAllowedAt = 0;
 let showHitbox = false;
+let showDebug = false;
 
+// ===== 그리기와 게임 함수 =====
 function drawCampusBackground() {
   // 하늘은 그라데이션으로 그리고, 반투명 구름을 겹쳐 수업에서 다루지 않은 표현을 더한다.
   const sky = ctx.createLinearGradient(0, 0, 0, scene.roadY);
@@ -284,6 +297,29 @@ function drawHitboxes() {
   });
 }
 
+function drawDebugInfo() {
+  const panel = scene.debug;
+  const lines = [
+    `player: x=${Math.round(scene.player.x)}, y=${Math.round(scene.player.y)}`,
+    `obstacles: ${scene.obstacles.length}`,
+    `state: ${gameState}`,
+    `score: ${score}`
+  ];
+
+  ctx.fillStyle = scene.colors.overlay;
+  ctx.fillRect(panel.x, panel.y, panel.width, panel.height);
+  ctx.fillStyle = scene.colors.text;
+  ctx.font = panel.font;
+  ctx.textAlign = "left";
+  lines.forEach((line, index) => {
+    ctx.fillText(
+      line,
+      panel.x + panel.padding,
+      panel.y + panel.padding + panel.lineHeight * (index + 1)
+    );
+  });
+}
+
 function drawGamePreview() {
   drawCampusBackground();
   drawGameObjects();
@@ -320,6 +356,7 @@ function resetGame() {
   });
 }
 
+// ===== 게임 루프 =====
 function gameLoop() {
   // 지우기: 지난 프레임 그림을 지운다.
   ctx.clearRect(0, 0, scene.width, scene.height);
@@ -335,11 +372,19 @@ function gameLoop() {
   // 그리기: 배경과 갱신된 장애물을 다시 그린다.
   drawGamePreview();
   if (gameState !== "playing") drawGameOverlay();
+  if (showDebug) drawDebugInfo();
 
   requestAnimationFrame(gameLoop);
 }
 
+// ===== 키보드 이벤트 =====
 function handleKey(event, isPressed) {
+  if (isPressed && !event.repeat && event.key.toLowerCase() === "d") {
+    showDebug = !showDebug;
+    showHitbox = showDebug;
+    return;
+  }
+
   if (isPressed && gameState !== "playing" && event.key.toLowerCase() === "r") {
     event.preventDefault();
     resetGame();
@@ -359,6 +404,7 @@ window.addEventListener("blur", () => {
   });
 });
 
+// ===== 페이지 기능 =====
 const today = new Date();
 const localDate = [
   today.getFullYear(),
@@ -385,4 +431,5 @@ pickButton.addEventListener("click", () => {
   pickResult.classList.add("is-picked");
 });
 
+// ===== 시작 =====
 gameLoop();
