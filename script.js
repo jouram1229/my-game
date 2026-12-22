@@ -87,17 +87,17 @@ const scene = {
     { x: 696, y: 390, width: 58, height: 5 }
   ],
   player: {
-    x: 384,
-    y: 394,
-    size: 32,
-    color: "#3289ff",
+    x: 370,
+    y: 390,
+    size: 60,
+    color: "#f97316",
     details: [
-      { x: 7, y: 7, size: 6 },
-      { x: 19, y: 7, size: 6 }
+      { x: 14, y: 14, size: 10 },
+      { x: 36, y: 14, size: 10 }
     ]
   },
   obstacles: [
-    { x: 280, y: 292, radius: 20 },
+    { x: 250, y: 280, radius: 20 },
     { x: 400, y: 270, radius: 20 },
     { x: 520, y: 292, radius: 20 }
   ],
