@@ -12,6 +12,12 @@ const accentColors = [
   { main: "#ff8e9e", soft: "rgba(255, 142, 158, 0.13)" }
 ];
 let accentIndex = 0;
+const keys = {
+  ArrowLeft: false,
+  ArrowRight: false,
+  ArrowUp: false,
+  ArrowDown: false
+};
 
 // 게임 화면의 좌표와 크기를 한곳에서 조정한다.
 const scene = {
@@ -90,6 +96,7 @@ const scene = {
     x: 370,
     y: 390,
     size: 60,
+    speed: 5,
     color: "#f97316",
     details: [
       { x: 14, y: 14, size: 10 },
@@ -145,7 +152,7 @@ function drawCampusBackground() {
 }
 
 function drawGameObjects() {
-  // 플레이어를 화면 아래 가운데에 파란 사각형으로 그린다.
+  // 플레이어를 화면 아래에 주황색 사각형으로 그린다.
   ctx.fillStyle = scene.player.color;
   ctx.fillRect(scene.player.x, scene.player.y, scene.player.size, scene.player.size);
   ctx.fillStyle = scene.colors.playerDetail;
@@ -182,6 +189,18 @@ function updateObstacles() {
   });
 }
 
+function updatePlayer() {
+  // 눌린 방향키에 따라 플레이어 위치를 바꾼다.
+  if (keys.ArrowLeft) scene.player.x -= scene.player.speed;
+  if (keys.ArrowRight) scene.player.x += scene.player.speed;
+  if (keys.ArrowUp) scene.player.y -= scene.player.speed;
+  if (keys.ArrowDown) scene.player.y += scene.player.speed;
+
+  // 플레이어 전체가 Canvas 안에 남도록 네 경계에서 막는다.
+  scene.player.x = Math.max(0, Math.min(scene.player.x, scene.width - scene.player.size));
+  scene.player.y = Math.max(0, Math.min(scene.player.y, scene.height - scene.player.size));
+}
+
 function drawGamePreview() {
   drawCampusBackground();
   drawGameObjects();
@@ -192,6 +211,7 @@ function gameLoop() {
   ctx.clearRect(0, 0, scene.width, scene.height);
 
   // 계산: 장애물의 위치를 갱신하고, 화면 아래를 지나면 위쪽으로 보낸다.
+  updatePlayer();
   updateObstacles();
 
   // 그리기: 배경과 갱신된 장애물을 다시 그린다.
@@ -199,6 +219,20 @@ function gameLoop() {
 
   requestAnimationFrame(gameLoop);
 }
+
+function handleKey(event, isPressed) {
+  const isMovementKey = Object.prototype.hasOwnProperty.call(keys, event.key);
+  if (isMovementKey || event.key === " ") event.preventDefault();
+  if (isMovementKey) keys[event.key] = isPressed;
+}
+
+window.addEventListener("keydown", (event) => handleKey(event, true));
+window.addEventListener("keyup", (event) => handleKey(event, false));
+window.addEventListener("blur", () => {
+  Object.keys(keys).forEach((key) => {
+    keys[key] = false;
+  });
+});
 
 const today = new Date();
 const localDate = [
