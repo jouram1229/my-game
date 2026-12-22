@@ -97,9 +97,9 @@ const scene = {
     ]
   },
   obstacles: [
-    { x: 250, y: 280, radius: 20 },
-    { x: 400, y: 270, radius: 20 },
-    { x: 520, y: 292, radius: 20 }
+    { x: 250, y: 280, radius: 20, speed: 1.6 },
+    { x: 400, y: 270, radius: 20, speed: 2 },
+    { x: 520, y: 292, radius: 20, speed: 2.4 }
   ],
   countdown: { x: 28, y: 42, text: "지각까지 10초" },
   chances: { x: 772, y: 42, text: "실수 기회 3회" },
@@ -170,9 +170,34 @@ function drawGameObjects() {
   ctx.fillText(scene.chances.text, scene.chances.x, scene.chances.y);
 }
 
+function updateObstacles() {
+  scene.obstacles.forEach((obstacle) => {
+    obstacle.y += obstacle.speed;
+
+    if (obstacle.y - obstacle.radius > scene.height) {
+      obstacle.y = -obstacle.radius;
+      obstacle.x = obstacle.radius
+        + Math.random() * (scene.width - obstacle.radius * 2);
+    }
+  });
+}
+
 function drawGamePreview() {
   drawCampusBackground();
   drawGameObjects();
+}
+
+function gameLoop() {
+  // 지우기: 지난 프레임 그림을 지운다.
+  ctx.clearRect(0, 0, scene.width, scene.height);
+
+  // 계산: 장애물의 위치를 갱신하고, 화면 아래를 지나면 위쪽으로 보낸다.
+  updateObstacles();
+
+  // 그리기: 배경과 갱신된 장애물을 다시 그린다.
+  drawGamePreview();
+
+  requestAnimationFrame(gameLoop);
 }
 
 const today = new Date();
@@ -201,4 +226,4 @@ pickButton.addEventListener("click", () => {
   pickResult.classList.add("is-picked");
 });
 
-drawGamePreview();
+gameLoop();
