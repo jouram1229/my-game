@@ -35,7 +35,8 @@ const scene = {
     laneMark: "rgba(255, 255, 255, 0.62)",
     playerDetail: "#e9f4ff",
     obstacle: "#e34f55",
-    text: "#ffffff"
+    text: "#ffffff",
+    overlay: "rgba(17, 19, 27, 0.78)"
   },
   clouds: [
     [
@@ -108,10 +109,32 @@ const scene = {
     { x: 400, y: 270, radius: 20, speed: 2 },
     { x: 520, y: 292, radius: 20, speed: 2.4 }
   ],
-  countdown: { x: 28, y: 42, text: "지각까지 10초" },
-  chances: { x: 772, y: 42, text: "실수 기회 3회" },
-  hudFont: "700 20px sans-serif"
+  hud: {
+    leftX: 28,
+    rightX: 772,
+    y: 42,
+    font: "700 20px sans-serif",
+    durationSeconds: 10,
+    collisionCooldownMs: 800
+  },
+  overlay: {
+    titleY: 190,
+    scoreY: 238,
+    hintY: 282,
+    titleFont: "700 42px sans-serif",
+    scoreFont: "700 22px sans-serif",
+    hintFont: "16px sans-serif"
+  }
 };
+
+const startingPlayerPosition = { x: scene.player.x, y: scene.player.y };
+const startingObstacles = scene.obstacles.map(({ x, y, speed }) => ({ x, y, speed }));
+let gameState = "playing";
+let score = 0;
+let lives = 3;
+let gameStartTime = Date.now();
+let nextCollisionAllowedAt = 0;
+let showHitbox = false;
 
 function drawCampusBackground() {
   // 하늘은 그라데이션으로 그리고, 반투명 구름을 겹쳐 수업에서 다루지 않은 표현을 더한다.
@@ -168,13 +191,22 @@ function drawGameObjects() {
     ctx.fill();
   });
 
-  // 시간과 남은 실수 기회를 흰 글씨로 표시한다.
+  // 남은 시간과 점수, 남은 실수 기회를 흰 글씨로 표시한다.
   ctx.fillStyle = scene.colors.text;
-  ctx.font = scene.hudFont;
+  ctx.font = scene.hud.font;
   ctx.textAlign = "left";
-  ctx.fillText(scene.countdown.text, scene.countdown.x, scene.countdown.y);
+  const remainingSeconds = Math.max(0, scene.hud.durationSeconds - score);
+  ctx.fillText(`지각까지 ${remainingSeconds}초`, scene.hud.leftX, scene.hud.y);
   ctx.textAlign = "right";
-  ctx.fillText(scene.chances.text, scene.chances.x, scene.chances.y);
+  ctx.fillText(`점수: ${score}  실수 기회: ${lives}회`, scene.hud.rightX, scene.hud.y);
+
+  if (showHitbox) drawHitboxes();
+}
+
+function respawnObstacle(obstacle) {
+  obstacle.y = -obstacle.radius;
+  obstacle.x = obstacle.radius
+    + Math.random() * (scene.width - obstacle.radius * 2);
 }
 
 function updateObstacles() {
@@ -182,11 +214,48 @@ function updateObstacles() {
     obstacle.y += obstacle.speed;
 
     if (obstacle.y - obstacle.radius > scene.height) {
-      obstacle.y = -obstacle.radius;
-      obstacle.x = obstacle.radius
-        + Math.random() * (scene.width - obstacle.radius * 2);
+      respawnObstacle(obstacle);
     }
   });
+}
+
+function updateScore() {
+  score = Math.floor((Date.now() - gameStartTime) / 1000);
+  if (score >= scene.hud.durationSeconds) {
+    score = scene.hud.durationSeconds;
+    gameState = "won";
+  }
+}
+
+function checkCollision(player, obstacle) {
+  const obstacleLeft = obstacle.x - obstacle.radius;
+  const obstacleRight = obstacle.x + obstacle.radius;
+  const obstacleTop = obstacle.y - obstacle.radius;
+  const obstacleBottom = obstacle.y + obstacle.radius;
+
+  return player.x < obstacleRight
+    && player.x + player.width > obstacleLeft
+    && player.y < obstacleBottom
+    && player.y + player.height > obstacleTop;
+}
+
+function checkCollisions() {
+  const now = Date.now();
+  if (now < nextCollisionAllowedAt) return;
+
+  const playerHitbox = {
+    x: scene.player.x,
+    y: scene.player.y,
+    width: scene.player.size,
+    height: scene.player.size
+  };
+  const hitObstacle = scene.obstacles.find((obstacle) => checkCollision(playerHitbox, obstacle));
+  if (!hitObstacle) return;
+
+  lives -= 1;
+  nextCollisionAllowedAt = now + scene.hud.collisionCooldownMs;
+  respawnObstacle(hitObstacle);
+  if (lives <= 0) gameState = "gameover";
 }
 
 function updatePlayer() {
@@ -201,26 +270,82 @@ function updatePlayer() {
   scene.player.y = Math.max(0, Math.min(scene.player.y, scene.height - scene.player.size));
 }
 
+function drawHitboxes() {
+  ctx.strokeStyle = "#ff3030";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(scene.player.x, scene.player.y, scene.player.size, scene.player.size);
+  scene.obstacles.forEach((obstacle) => {
+    ctx.strokeRect(
+      obstacle.x - obstacle.radius,
+      obstacle.y - obstacle.radius,
+      obstacle.radius * 2,
+      obstacle.radius * 2
+    );
+  });
+}
+
 function drawGamePreview() {
   drawCampusBackground();
   drawGameObjects();
+}
+
+function drawGameOverlay() {
+  ctx.fillStyle = scene.colors.overlay;
+  ctx.fillRect(0, 0, scene.width, scene.height);
+  ctx.fillStyle = scene.colors.text;
+  ctx.textAlign = "center";
+  ctx.font = scene.overlay.titleFont;
+  ctx.fillText(gameState === "won" ? "강의실 도착!" : "GAME OVER", scene.width / 2, scene.overlay.titleY);
+  ctx.font = scene.overlay.scoreFont;
+  ctx.fillText(`최종 점수: ${score}`, scene.width / 2, scene.overlay.scoreY);
+  ctx.font = scene.overlay.hintFont;
+  ctx.fillText("R 키를 눌러 다시 시작", scene.width / 2, scene.overlay.hintY);
+}
+
+function resetGame() {
+  gameState = "playing";
+  score = 0;
+  lives = 3;
+  gameStartTime = Date.now();
+  nextCollisionAllowedAt = 0;
+  scene.player.x = startingPlayerPosition.x;
+  scene.player.y = startingPlayerPosition.y;
+  Object.keys(keys).forEach((key) => {
+    keys[key] = false;
+  });
+  scene.obstacles.forEach((obstacle, index) => {
+    obstacle.x = startingObstacles[index].x;
+    obstacle.y = startingObstacles[index].y;
+    obstacle.speed = startingObstacles[index].speed;
+  });
 }
 
 function gameLoop() {
   // 지우기: 지난 프레임 그림을 지운다.
   ctx.clearRect(0, 0, scene.width, scene.height);
 
-  // 계산: 장애물의 위치를 갱신하고, 화면 아래를 지나면 위쪽으로 보낸다.
-  updatePlayer();
-  updateObstacles();
+  if (gameState === "playing") {
+    // 계산: 플레이어와 장애물을 움직이고, 점수와 충돌을 확인한다.
+    updatePlayer();
+    updateObstacles();
+    updateScore();
+    if (gameState === "playing") checkCollisions();
+  }
 
   // 그리기: 배경과 갱신된 장애물을 다시 그린다.
   drawGamePreview();
+  if (gameState !== "playing") drawGameOverlay();
 
   requestAnimationFrame(gameLoop);
 }
 
 function handleKey(event, isPressed) {
+  if (isPressed && gameState !== "playing" && event.key.toLowerCase() === "r") {
+    event.preventDefault();
+    resetGame();
+    return;
+  }
+
   const isMovementKey = Object.prototype.hasOwnProperty.call(keys, event.key);
   if (isMovementKey || event.key === " ") event.preventDefault();
   if (isMovementKey) keys[event.key] = isPressed;
