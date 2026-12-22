@@ -107,9 +107,9 @@ const scene = {
     ]
   },
   obstacles: [
-    { x: 250, y: 280, radius: 20, speed: 1.6 },
-    { x: 400, y: 270, radius: 20, speed: 2 },
-    { x: 520, y: 292, radius: 20, speed: 2.4 }
+    { x: 250, y: 280, radius: 20, speed: 2 },
+    { x: 400, y: 270, radius: 20, speed: 2.4 },
+    { x: 520, y: 292, radius: 20, speed: 2.8 }
   ],
   hud: {
     leftX: 28,
